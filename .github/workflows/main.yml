@@ -13,7 +13,7 @@ on:
           - stage
           - prod
       addon:
-        description: "Addon to deploy (alb, metric-server, argocd)"
+        description: "Addon to deploy (alb, metric-server, argocd, prometheus, grafana)"
         required: true
         default: "alb"
         type: choice
@@ -35,13 +35,12 @@ jobs:
     - name: Checkout repo
       uses: actions/checkout@v4
 
-    # Single account ID from GitHub secret/variable
+    # Hardcoded role ARN and region
     - name: Set AWS Role ARN
       run: |
         echo "ROLE_TO_ASSUME=arn:aws:iam::246844015696:role/GitHubActionsEKSRole" >> $GITHUB_ENV
         echo "AWS_REGION=ap-south-1" >> $GITHUB_ENV
-
-
+        echo "AWS_ACCOUNT_ID=246844015696" >> $GITHUB_ENV
 
     - name: Configure AWS credentials via OIDC
       uses: aws-actions/configure-aws-credentials@v4
@@ -173,4 +172,5 @@ jobs:
         helm repo add grafana https://grafana.github.io/helm-charts
         helm repo update
         helm upgrade --install grafana grafana/grafana \
-          --namespace monitoring --create-namespace
+          --namespace monitoring --create-namespace 
+          
